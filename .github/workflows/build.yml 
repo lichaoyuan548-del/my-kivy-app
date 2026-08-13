@@ -1,0 +1,39 @@
+name: Build Kivy APK
+
+on:
+  push:
+    branches: [ "main" ] # 只要有新代码推送到 main 分支，就开始自动打包
+  workflow_dispatch:    # 允许你手动点击按钮开始打包
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # 第一步：把你的代码下载到服务器上
+      - uses: actions/checkout@v3
+
+      # 第二步：设置 Python 环境
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10' 
+
+      # 第三步：安装必要的打包工具
+      - name: Install Buildozer and Dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y git zip unzip openjdk-17-jdk python3-pip
+          pip install --upgrade buildozer
+          pip install cython
+
+      # 第四步：开始打包成 APK
+      - name: Build APK
+        run: |
+          buildozer -v android debug
+          
+      # 第五步：把打好的包上传给你
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: my-app-apk
+          path: bin/*.apk
